@@ -121,14 +121,12 @@ void process_foxes(const int gen, Cell** current_world, Cell** next_world, const
 
             int destination_row = current_row;
             int destination_col = current_col;
-            int ate_rabbit = 0;
 
             if (rabbit_moves_count > 0) {
                 //fox found a rabbit to eat
                 const int move_index = (gen + current_row + current_col) % rabbit_moves_count;
                 destination_row = current_row + rabbit_moves[move_index].row;
                 destination_col = current_col + rabbit_moves[move_index].col;
-                ate_rabbit = 1;
                 moving_fox.food_age = 0; //reset hunger
             } else {
                 //second priority: move to empty cell
@@ -169,7 +167,7 @@ void process_foxes(const int gen, Cell** current_world, Cell** next_world, const
             if (destination_cell->type == EMPTY) {
                 destination_cell->type = FOX;
                 destination_cell->animal = moving_fox;
-            } else if (destination_cell->type == RABBIT && ate_rabbit) {
+            } else if (destination_cell->type == RABBIT) {
                 //fox ate the rabbit
                 destination_cell->type = FOX;
                 destination_cell->animal = moving_fox;
