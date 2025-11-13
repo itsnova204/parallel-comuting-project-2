@@ -14,7 +14,7 @@ $(TARGET): $(OBJECTS)
 	$(CC) $(CFLAGS) -o $(TARGET) $(OBJECTS)
 
 run: all
-	./$(TARGET) #< data/example.in
+	./$(TARGET) < ../data/input5x5
 
 %.o: src/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
