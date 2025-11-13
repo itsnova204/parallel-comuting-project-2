@@ -7,8 +7,8 @@
 
 #include "../include/models.h"
 
-void process_generation(int gen, Cell** current_world, Cell** next_world);
-void process_rabbits(int gen, Cell** current_world, Cell** next_world);
-void process_foxes(int gen, Cell** current_world, Cell** next_world);
+void process_generation(Cell** current_world, Cell** next_world);
+void process_rabbits(Cell** current_world, Cell** next_world);
+void process_foxes(Cell** current_world, Cell** next_world);
 
 #endif //PROJECT_2_ECOSYSTEM_SIMULATION_SIMULATION_H
