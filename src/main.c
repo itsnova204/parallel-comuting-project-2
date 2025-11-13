@@ -4,41 +4,8 @@
 
 #include "../include/models.h"
 #include "../include/simulation.h"
+#include "../include/utils.h"
 
-//TODO: currently using 2d array, switch to 1d array when program already working!
-Cell** allocate_world(int rows, int cols) {
-    Cell** world = (Cell**)malloc(rows * sizeof(Cell*));
-    if (world == NULL) {
-        fprintf(stderr, "Fatal: Failed to allocate memory for world rows.\n");
-        exit(EXIT_FAILURE);
-    }
-
-    for (int i = 0; i < rows; i++) {
-        world[i] = (Cell*)malloc(cols * sizeof(Cell));
-        if (world[i] == NULL) {
-            fprintf(stderr, "Fatal: Failed to allocate memory for world columns.\n");
-            
-            //clear the previously allocated rows to not leak memory
-            for (int j = 0; j < i; j++) {
-                free(world[j]);
-            }
-            free(world);
-            exit(EXIT_FAILURE);
-        }
-    }
-    return world;
-}
-
-void free_world(Cell** world, int rows) {
-    if (world == NULL) {
-        return;
-    }
-    for (int i = 0; i < rows; i++) {
-        free(world[i]);
-    }
-    free(world);
-}
-    
 int main() {
     int gen_proc_rabbits, gen_proc_foxes, gen_food_foxes, number_of_generations, rows, columns, number_of_init_objects;
 
@@ -86,7 +53,6 @@ int main() {
     }
     
     run_simulation(number_of_generations, world1, world2, rows, columns, gen_proc_rabbits, gen_proc_foxes, gen_food_foxes);
-
 
     //clean up
     free_world(world1, rows);
