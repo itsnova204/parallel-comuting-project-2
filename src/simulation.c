@@ -2,6 +2,7 @@
 // Created by Tiago Aleixo on 13/11/25.
 //
 #include "../include/simulation.h"
+#include "../include/utils.h"
 #include <stdlib.h>
 
 void prepare_next_world(Cell** current_world, Cell** next_world, int world_rows, int world_cols) {
@@ -185,10 +186,9 @@ void run_simulation(const int generations_to_sim, Cell** world1, Cell** world2, 
     Cell** next_world = world2;
 
     for (int current_gen = 0; current_gen < generations_to_sim; current_gen++) {
-
+        print_world(current_world, world_rows, world_cols, current_gen);
 
         prepare_next_world(current_world, next_world, world_rows, world_cols);
-
 
         process_rabbits(current_gen, current_world, next_world, world_rows, world_cols, gen_proc_rabbits);
         process_foxes(current_gen, current_world, next_world, world_rows, world_cols, gen_proc_foxes, gen_food_foxes);
@@ -197,6 +197,9 @@ void run_simulation(const int generations_to_sim, Cell** world1, Cell** world2, 
         current_world = next_world;
         next_world = temp;
     }
+
+    //print final generation
+    print_world(current_world, world_rows, world_cols, generations_to_sim);
 
     //could also probably check if gen%2==0
     if (current_world != world1) {
