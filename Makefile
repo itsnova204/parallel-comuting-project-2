@@ -1,17 +1,23 @@
 CC=gcc
-
-
-CFLAGS=-std=c11 -Wall -Wextra -g -fopenmp
+CFLAGS=-Iinclude -std=c11 -Wall -Wextra -g -fopenmp
 
 
 TARGET=ecosystem
 
-SOURCES=$(wildcard *.c)
+SOURCES=$(wildcard src/*.c)
+OBJECTS=$(patsubst src/%.c, %.o, $(SOURCES))
+
 
 all: $(TARGET)
 
-$(TARGET): $(SOURCES)
-	$(CC) $(CFLAGS) -o $(TARGET) $(SOURCES)
+$(TARGET): $(OBJECTS)
+	$(CC) $(CFLAGS) -o $(TARGET) $(OBJECTS)
+
+run: all
+	./$(TARGET) #< data/example.in
+
+%.o: src/%.c
+	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(TARGET)
+	rm -f $(TARGET) $(OBJECTS)
