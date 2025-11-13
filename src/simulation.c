@@ -5,12 +5,12 @@
 #include <stdlib.h>
 
 void prepare_next_world(Cell** current_world, Cell** next_world, int world_rows, int world_cols) {
-    for (int r = 0; r < world_rows; r++) {
-        for (int c = 0; c < world_cols; c++) {
-            if (current_world[r][c].type == ROCK) {
-                next_world[r][c].type = ROCK;
+    for (int current_row = 0; current_row < world_rows; current_row++) {
+        for (int current_col = 0; current_col < world_cols; current_col++) {
+            if (current_world[current_row][current_col].type == ROCK) {
+                next_world[current_row][current_col].type = ROCK;
             } else {
-                next_world[r][c].type = EMPTY;
+                next_world[current_row][current_col].type = EMPTY;
             }
         }
     }
@@ -18,17 +18,17 @@ void prepare_next_world(Cell** current_world, Cell** next_world, int world_rows,
 
 //rabbit will only move to a place currently empty, if not empty then we cant move, even if in this gen it would become empty
 void process_rabbits(const int gen, Cell** current_world, Cell** next_world, const int world_rows, const int world_cols, const int gen_proc_rabbits) {
-    for (int r = 0; r < world_rows; r++) {
-        for (int c = 0; c < world_cols; c++) {
-            if (current_world[r][c].type != RABBIT) {
+    for (int current_row = 0; current_row < world_rows; current_row++) {
+        for (int current_col = 0; current_col < world_cols; current_col++) {
+            if (current_world[current_row][current_col].type != RABBIT) {
                 continue; //skip if not rabbit
             }
 
             Direction valid_moves[4];
             int possible_moves_count = 0;
             for (int i = 0; i < 4; i++) {
-                const int next_r = r + directions[i].row;
-                const int next_c = c + directions[i].col;
+                const int next_r = current_row + directions[i].row;
+                const int next_c = current_col + directions[i].col;
 
                 //check for out of bounds
                 if (next_r >= 0 && next_r < world_rows && next_c >= 0 && next_c < world_cols) {
@@ -40,25 +40,28 @@ void process_rabbits(const int gen, Cell** current_world, Cell** next_world, con
                 }
             }
 
-            int dest_r = r;
-            int dest_c = c;
-            Animal moving_rabbit = current_world[r][c].animal;
+            int destination_row = current_row;
+            int destination_col = current_col;
+            Animal moving_rabbit = current_world[current_row][current_col].animal;
             moving_rabbit.proc_age++;
 
             if (possible_moves_count > 0) {
-                const int move_index = (gen + r + c) % possible_moves_count;
-                dest_r = r + valid_moves[move_index].row;
-                dest_c = c + valid_moves[move_index].col;
+                const int move_index = (gen + current_row + current_col) % possible_moves_count;
+                destination_row = current_row + valid_moves[move_index].row;
+                destination_col = current_col + valid_moves[move_index].col;
             }
 
             if (moving_rabbit.proc_age >= gen_proc_rabbits) {
                 //spawn new baby rabbit
-                next_world[r][c].type = RABBIT;
-                next_world[r][c].animal.proc_age = 0;
+                next_world[current_row][current_col].type = RABBIT;
+                next_world[current_row][current_col].animal.proc_age = 0;
                 moving_rabbit.proc_age = 0;
             }
 
-            Cell* destination_cell = &next_world[dest_r][dest_c];
+
+            //commit section! prone to race condition, we must make sure this is atomic!
+            //either omp critical or implement my own lock for the small part of the map thats relevant
+            Cell* destination_cell = &next_world[destination_row][destination_col];
 
             if (destination_cell->type == EMPTY) {
                 destination_cell->type = RABBIT;
@@ -75,8 +78,105 @@ void process_rabbits(const int gen, Cell** current_world, Cell** next_world, con
     }
 }
 
+//fox will first try to move to a place with a rabbit, if not possible then to an empty place
 void process_foxes(const int gen, Cell** current_world, Cell** next_world, const int world_rows, const int world_cols, const int gen_proc_foxes, const int gen_food_foxes) {
+    for (int current_row = 0; current_row < world_rows; current_row++) {
+        for (int current_col = 0; current_col < world_cols; current_col++) {
+            if (current_world[current_row][current_col].type != FOX) {
+                continue;
+            }
 
+            Animal moving_fox = current_world[current_row][current_col].animal;
+            moving_fox.proc_age++;
+            moving_fox.food_age++;
+
+            if (moving_fox.food_age >= gen_food_foxes) {
+                continue; //fox dies :(
+            }
+
+            //first: find nearby rabbit to eat
+            Direction rabbit_moves[4];
+            int rabbit_moves_count = 0;
+            for (int i = 0; i < 4; i++) {
+                const int next_r = current_row + directions[i].row;
+                const int next_c = current_col + directions[i].col;
+
+                if (next_r >= 0 && next_r < world_rows && next_c >= 0 && next_c < world_cols) {
+                    //check if rabbit
+                    if (current_world[next_r][next_c].type == RABBIT) {
+                        rabbit_moves[rabbit_moves_count] = directions[i];
+                        rabbit_moves_count++;
+                    }
+                }
+            }
+
+            int destination_row = current_row;
+            int destination_col = current_col;
+            int ate_rabbit = 0;
+
+            if (rabbit_moves_count > 0) {
+                //fox found a rabbit to eat
+                const int move_index = (gen + current_row + current_col) % rabbit_moves_count;
+                destination_row = current_row + rabbit_moves[move_index].row;
+                destination_col = current_col + rabbit_moves[move_index].col;
+                ate_rabbit = 1;
+                moving_fox.food_age = 0; //reset hunger
+            } else {
+                //second priority: move to empty cell
+                Direction empty_moves[4];
+                int empty_moves_count = 0;
+                for (int i = 0; i < 4; i++) {
+                    const int next_r = current_row + directions[i].row;
+                    const int next_c = current_col + directions[i].col;
+
+                    //check for out of bounds
+                    if (next_r >= 0 && next_r < world_rows && next_c >= 0 && next_c < world_cols) {
+                        //check if currently empty
+                        if (current_world[next_r][next_c].type == EMPTY) {
+                            empty_moves[empty_moves_count] = directions[i];
+                            empty_moves_count++;
+                        }
+                    }
+                }
+
+                if (empty_moves_count > 0) {
+                    const int move_index = (gen + current_row + current_col) % empty_moves_count;
+                    destination_row = current_row + empty_moves[move_index].row;
+                    destination_col = current_col + empty_moves[move_index].col;
+                }
+            }
+
+            if (moving_fox.proc_age >= gen_proc_foxes) {
+                //spawn new baby fox in original position
+                next_world[current_row][current_col].type = FOX;
+                next_world[current_row][current_col].animal.proc_age = 0;
+                next_world[current_row][current_col].animal.food_age = moving_fox.food_age;
+                moving_fox.proc_age = 0;
+            }
+
+            //commit section! prone to race condition, we must make sure this is atomic!
+            Cell* destination_cell = &next_world[destination_row][destination_col];
+
+            if (destination_cell->type == EMPTY) {
+                destination_cell->type = FOX;
+                destination_cell->animal = moving_fox;
+            } else if (destination_cell->type == RABBIT && ate_rabbit) {
+                //fox ate the rabbit
+                destination_cell->type = FOX;
+                destination_cell->animal = moving_fox;
+            } else if (destination_cell->type == FOX) { //conflict!
+                //keep the one with older procreation age
+                if (moving_fox.proc_age > destination_cell->animal.proc_age) {
+                    destination_cell->animal = moving_fox;
+                } else if (moving_fox.proc_age == destination_cell->animal.proc_age) {
+                    //same age: keep least hungry (smallest food_age)
+                    if (moving_fox.food_age < destination_cell->animal.food_age) {
+                        destination_cell->animal = moving_fox;
+                    }
+                }
+            }
+        }
+    }
 }
 
 void run_simulation(const int generations_to_sim, Cell** world1, Cell** world2, int world_rows, int world_cols, int gen_proc_rabbits, int gen_proc_foxes, int gen_food_foxes) {
