@@ -2,70 +2,22 @@
 // Created by Tiago Aleixo on 13/11/25.
 //
 #include "../include/simulation.h"
-
 #include <stdlib.h>
-#include <string.h>
 
-#include "../include/models.h"
-
-static int GEN_PROC_RABBITS;
-static int GEN_PROC_FOXES;
-static int world_rows;
-static int world_cols;
-static int gen;
-
-typedef struct {
-    int row; // Change in row
-    int col; // Change in column
-} Direction;
-
-const Direction directions[4] = {
-    {-1, 0},  //North
-    {0, 1},   //East
-    {1, 0},   //South
-    {0, -1}   //West
-};
-
-void init_simulation(const int GEN_PROC_RABBITS_in, const int GEN_PROC_FOXES_in, Cell** current_world, const int world_rows_in, const int world_cols_in) {
-    GEN_PROC_RABBITS = GEN_PROC_RABBITS_in;
-    GEN_PROC_FOXES = GEN_PROC_FOXES_in;
-    gen = 0;
-    world_rows = world_rows_in;
-    world_cols = world_cols_in;
-
-}
-
-void run_simulation(const int generations, Cell** current_world, Cell** next_world) {
-
-    for (int i = 0; i < generations; i++) {
-        process_generation(current_world,  next_world);
-        //copy next world into current world to update current.
-        memcpy(current_world, next_world, sizeof(Cell*) * world_rows);
-        //reset next_world
-        memset(next_world, 0, sizeof(Cell*) * world_rows);
-        copy_rocks(current_world, next_world);
-        //worlds reset!
-    }
-
-}
-
-void copy_rocks(Cell** init_world, Cell** world) {
-    for (int i = 0; i < world_rows; i++) {
-        for (int j = 0; j < world_cols; j++) {
-            if (init_world[i][j].type == ROCK) {
-                world[i][j].type = ROCK;
+void prepare_next_world(Cell** current_world, Cell** next_world, int world_rows, int world_cols) {
+    for (int r = 0; r < world_rows; r++) {
+        for (int c = 0; c < world_cols; c++) {
+            if (current_world[r][c].type == ROCK) {
+                next_world[r][c].type = ROCK;
+            } else {
+                next_world[r][c].type = EMPTY;
             }
         }
     }
 }
 
-void process_generation(Cell** current_world, Cell** next_world) {
-    process_rabbits(current_world, next_world);
-    process_foxes(current_world, next_world);
-}
-
 //rabbit will only move to a place currently empty, if not empty then we cant move, even if in this gen it would become empty
-void process_rabbits(Cell** current_world, Cell** next_world) {
+void process_rabbits(const int gen, Cell** current_world, Cell** next_world, const int world_rows, const int world_cols, const int gen_proc_rabbits) {
     for (int r = 0; r < world_rows; r++) {
         for (int c = 0; c < world_cols; c++) {
             if (current_world[r][c].type != RABBIT) {
@@ -99,7 +51,7 @@ void process_rabbits(Cell** current_world, Cell** next_world) {
                 dest_c = c + valid_moves[move_index].col;
             }
 
-            if (moving_rabbit.proc_age >= GEN_PROC_RABBITS) {
+            if (moving_rabbit.proc_age >= gen_proc_rabbits) {
                 //spawn new baby rabbit
                 next_world[r][c].type = RABBIT;
                 next_world[r][c].animal.proc_age = 0;
@@ -123,5 +75,35 @@ void process_rabbits(Cell** current_world, Cell** next_world) {
     }
 }
 
-void process_foxes(Cell** current_world, Cell** next_world) {}
+void process_foxes(const int gen, Cell** current_world, Cell** next_world, const int world_rows, const int world_cols, const int gen_proc_foxes, const int gen_food_foxes) {
 
+}
+
+void run_simulation(const int generations_to_sim, Cell** world1, Cell** world2, int world_rows, int world_cols, int gen_proc_rabbits, int gen_proc_foxes, int gen_food_foxes) {
+
+    Cell** current_world = world1;
+    Cell** next_world = world2;
+
+    for (int current_gen = 0; current_gen < generations_to_sim; current_gen++) {
+
+
+        prepare_next_world(current_world, next_world, world_rows, world_cols);
+
+
+        process_rabbits(current_gen, current_world, next_world, world_rows, world_cols, gen_proc_rabbits);
+        process_foxes(current_gen, current_world, next_world, world_rows, world_cols, gen_proc_foxes, gen_food_foxes);
+
+        Cell** temp = current_world;
+        current_world = next_world;
+        next_world = temp;
+    }
+
+    //could also probably check if gen%2==0
+    if (current_world != world1) {
+        for (int i = 0; i < world_rows; i++) {
+             for (int j = 0; j < world_cols; j++) {
+                world1[i][j] = current_world[i][j];
+            }
+        }
+    }
+}
