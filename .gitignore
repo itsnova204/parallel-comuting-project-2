@@ -1,0 +1,9 @@
+ecosystem
+
+*.o
+*.out
+
+.idea/
+cmake-build-*/
+.DS_Store
+Thumbs.db
