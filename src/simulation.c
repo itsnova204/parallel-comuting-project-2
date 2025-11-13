@@ -4,6 +4,7 @@
 #include "../include/simulation.h"
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "../include/models.h"
 
@@ -32,6 +33,30 @@ void init_simulation(const int GEN_PROC_RABBITS_in, const int GEN_PROC_FOXES_in,
     world_rows = world_rows_in;
     world_cols = world_cols_in;
 
+}
+
+void run_simulation(const int generations, Cell** current_world, Cell** next_world) {
+
+    for (int i = 0; i < generations; i++) {
+        process_generation(current_world,  next_world);
+        //copy next world into current world to update current.
+        memcpy(current_world, next_world, sizeof(Cell*) * world_rows);
+        //reset next_world
+        memset(next_world, 0, sizeof(Cell*) * world_rows);
+        copy_rocks(current_world, next_world);
+        //worlds reset!
+    }
+
+}
+
+void copy_rocks(Cell** init_world, Cell** world) {
+    for (int i = 0; i < world_rows; i++) {
+        for (int j = 0; j < world_cols; j++) {
+            if (init_world[i][j].type == ROCK) {
+                world[i][j].type = ROCK;
+            }
+        }
+    }
 }
 
 void process_generation(Cell** current_world, Cell** next_world) {
