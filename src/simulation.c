@@ -60,8 +60,8 @@ void process_rabbits(const int gen, Cell** current_world, Cell** next_world, con
                 destination_col = current_col + valid_moves[move_index].col;
             }
 
-            if (moving_rabbit.proc_age >= gen_proc_rabbits) {
-                //spawn new baby rabbit
+            if (moving_rabbit.proc_age > gen_proc_rabbits) {
+                //add baby to spawn if dad alive
                 next_world[current_row][current_col].type = RABBIT;
                 next_world[current_row][current_col].animal.proc_age = 0;
                 moving_rabbit.proc_age = 0;
@@ -112,7 +112,7 @@ void process_foxes(const int gen, Cell** current_world, Cell** next_world, const
 
                 if (next_r >= 0 && next_r < world_rows && next_c >= 0 && next_c < world_cols) {
                     //check if rabbit
-                    if (current_world[next_r][next_c].type == RABBIT) {
+                    if (next_world[next_r][next_c].type == RABBIT) {
                         rabbit_moves[rabbit_moves_count] = directions[i];
                         rabbit_moves_count++;
                     }
@@ -153,7 +153,7 @@ void process_foxes(const int gen, Cell** current_world, Cell** next_world, const
                 }
             }
 
-            if (moving_fox.proc_age >= gen_proc_foxes) {
+            if (moving_fox.proc_age > gen_proc_foxes) {
                 //spawn new baby fox in original position
                 next_world[current_row][current_col].type = FOX;
                 next_world[current_row][current_col].animal.proc_age = 0;
