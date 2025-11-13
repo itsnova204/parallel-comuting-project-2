@@ -7,7 +7,9 @@ Allow students to acquire sensibility and practical experience with parallel pro
 
 ### Description
 
-The problem involves simulating a simple ecosystem with foxes and rabbits whose existence is mutually dependent. The simulation uses a matrix of $R$ rows and $C$ columns (the ecosystem world), where each cell represents the ecosystem space. Each cell may be free or occupied. A cell can be occupied by a fox, a rabbit, or a rock. The world is initialized with a given population of foxes, rabbits, and rocks which, over the generations, evolves accordingly to a fixed set of rules. The simulation builds the successive generations until a given number of generations ($N\_GEN$) is reached.
+The problem to be solved consists in the simulation of a simple ecosystem inhabited by two species of animals, foxes and rabbits, whose existence over generations is mutually dependent.
+
+The simulation should be done using a matrix of $R$ rows and $C$ columns (the ecosystem world), where each cell represents the ecosystem space on which foxes and rabbits move. In each generation, each cell may be free or occupied. A cell can be occupied by a fox, a rabbit or a rock. The world is initialized with a given population of foxes, rabbits and rocks which, over the generations, evolves accordingly to a fixed set of rules. The simulation starts with a given initial ecosystem, and builds the successive generations of foxes and rabbits until a given number of generations ($N\_GEN$) is reached.
 
 #### Rules for Rabbits
 * Rabbits can move horizontally or vertically (north, east, south, and west directions), but not diagonally.
@@ -63,7 +65,7 @@ The problem involves simulating a simple ecosystem with foxes and rabbits whose 
 
 ### Input and Output
 
-The application must accept as input a file with the configuration parameters and the description of the initial state of the ecosystem. The input file must be read from the standard input and the results are to be printed to the standard output.
+The application to be developed must accept as input a file with the configuration parameters and the description of the initial state of the ecosystem. Such description must obey the following pattern: the first input line has all the configuration parameters (including an integer $N$ representing the number of objects in the initial ecosystem), followed by $N$ lines each representing one object of the initial ecosystem. The input file must be read from the standard input and the results are to be printed to the standard output.
 
 #### Input Format
 The first input line has all the configuration parameters (including an integer $N$ representing the number of objects in the initial ecosystem), followed by $N$ lines each representing one object of the initial ecosystem.
@@ -80,8 +82,49 @@ The first input line has all the configuration parameters (including an integer 
 **Initial Objects Format:**
 * `OBJECT X Y` where OBJECT can be `ROCK`, `FOX` or `RABBIT`, and $X$ and $Y$ are the coordinates where the OBJECT is positioned in the matrix.
 
+#### Example Input
+```
+2 4 3 6 5 5 9
+ROCK 0 0
+RABBIT 0 2
+FOX 0 4
+FOX 1 0
+FOX 1 4
+ROCK 2 4
+RABBIT 3 0
+RABBIT 4 0
+FOX 4 4
+```
+
 #### Output Format
 The application should write to the standard output the description of the final state of the ecosystem, following the same format as the one used for the input.
+
+#### Example Output
+For the given example above, the output should be:
+```
+2 4 3 0 5 5 5
+ROCK 0 0
+ROCK 2 4
+RABBIT 3 0
+FOX 4 0
+FOX 4 3
+```
+
+#### Example Simulation Sequence
+In more detail, for the given example, the sequence of generations is as follows:
+
+```
+Gen 0     Gen 1     Gen 2     Gen 3     Gen 4     Gen 5     Gen 6
+-------   -------   -------   -------   -------   -------   -------
+|* R F|   |*R F |   |* F  |   |*  F |   |*   F|   |*    |   |*    |
+|F   F|   |   F |   |  F  |   |     |   |     |   |     |   |     |
+|    *|   |F   *|   |    *|   |    *|   |    *|   |    *|   |    *|
+|R    |   | R  F|   |F    |   |     |   | R   |   |R    |   |R    |
+|R   F|   | R   |   |  R F|   |FRR  |   | F R |   | FF  |   |F  F |
+-------   -------   -------   -------   -------   -------   -------
+```
+
+Legend: `*` = ROCK, `R` = RABBIT, `F` = FOX
 
 ---
 
@@ -90,26 +133,30 @@ The application should write to the standard output the description of the final
 A **ZIP file** including:
 * All **source code files** (can be just one) implementing your solution.
 * A **makefile** that generates the executable program (assign name `ecosystem`).
-* A **Short technical report** (no more than 5 pages) in PDF format describing the work done and including:
+* A **Short technical report** (no more than 5 pages) in PDF format describing the work done (free structure) and including:
     * The names and student numbers of all students in the group.
     * A summary on the algorithm implementation (include details about the base idea of the algorithm, division of work, synchronization points, load balancing, main data structures, relevant auxiliary functions, ...).
-    * **Performance evaluation** including execution times (in milliseconds and excluding I/O) and speedups (comparing with sequential execution and with execution with 1 worker) for, at least, **1, 2, 4, 8 and 16 workers**.
+    * **Performance evaluation** including execution times (in milliseconds and excluding I/O) and speedups (comparing with sequential execution and with execution with 1 worker) for, at least, **1, 2, 4, 8 and 16 workers**. If you have developed several versions of the algorithm, you can also show how the intermediate versions behave when compared with the final and more efficient version.
     * Main difficulties encountered in the development of the work (if any) and comments/suggestions about the work (optional).
 
-The code must compile and execute in the machine made available. Legibility and code structure will be valued for the final mark.
+The code must compile and execute in the machine made available. An email will be sent with detailed instructions on how to access the machine. Legibility and code structure will be valued for the final mark.
 
 ---
 
-### Deadline and Submission
+### Deadline
 
-* **Deadline for project submission:** December 10, 2025 23:59hrs (WEST).
-* **The oral presentation** will be done on December 15-16, 2025.
-* **Submission details:**
-    * **What to submit:** A ZIP file (containing all the items described above).
-    * **Where to submit and schedule the oral presentation:** Moodle (via the Parallel Computing course section Project Assignment II).
-    * **Important notes:**
-        * Each group must consist of exactly two students.
-        * Only one of the group students follows the submission details. The chosen student must submit the ZIP file and schedule the slot for the oral presentation.
-        * If more than one group student submits a ZIP file and/or schedules a slot, the group will incur in 50% penalty over the final grade.
+The deadline for project submission is December 10, 2025 23:59hrs (WEST). The oral presentation will be done on December 15-16, 2025.
+
+#### Submission Details
+
+* **What to submit:** A ZIP file (containing all the items described above).
+* **Where to submit and schedule the oral presentation:** Moodle.
+    * At FCUP's Sigarra, follow to Parallel Computing course and from there follow to Moodle. Next, open the section Project Assignment II.
+    * Submit your ZIP file at Submit Project (allows multiple submissions).
+    * Schedule a slot for the oral presentation at Schedule Oral Presentation (allows just one submission).
+* **Important notes:**
+    * Only one of the group students follows the submission details. The chosen student must submit the ZIP file and schedule the slot for the oral presentation.
+    * If more than one group student submits a ZIP file and/or schedules a slot, the group will incur in 50% penalty over the final grade.
+    * Each group must consist of exactly two students.
 
 --- 
