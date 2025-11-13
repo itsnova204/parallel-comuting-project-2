@@ -28,7 +28,7 @@ int main() {
         char object_name[10];
         int x, y; // x is column, y is row
 
-        if (scanf("%9s %d %d", object_name, &x, &y) != 3) {
+        if (scanf("%9s %d %d", object_name, &y, &x) != 3) {
             fprintf(stderr, "[ERROR - MAIN]: Invalid input format on line %d.\n", i + 2);
             free_world(world1, rows);
             free_world(world2, rows);
@@ -36,7 +36,7 @@ int main() {
         }
 
         if (y < 0 || y >= rows || x < 0 || x >= columns) {
-            fprintf(stderr, "[ERROR - MAIN]: Object coordinates (%d, %d) are out of bounds on line %d.\n", x, y, i + 2);
+            fprintf(stderr, "[ERROR - MAIN]: Object coordinates (%d, %d) are out of bounds on line %d.\n", y, x, i + 2);
             continue;
         }
 
