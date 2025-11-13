@@ -4,6 +4,14 @@
 #include "../include/simulation.h"
 #include "../include/utils.h"
 #include <stdlib.h>
+#include <stdio.h>
+
+const Direction directions[4] = {
+    {-1, 0},  //North
+    {0, 1},   //East
+    {1, 0},   //South
+    {0, -1}   //West
+};
 
 void prepare_next_world(Cell** current_world, Cell** next_world, int world_rows, int world_cols) {
     for (int current_row = 0; current_row < world_rows; current_row++) {

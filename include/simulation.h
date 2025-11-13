@@ -12,13 +12,7 @@ typedef struct {
     int col;
 } Direction;
 
-const Direction directions[4] = {
-    {-1, 0},  //North
-    {0, 1},   //East
-    {1, 0},   //South
-    {0, -1}   //West
-};
-
+extern const Direction directions[4];
 
 void run_simulation(const int generations_to_sim, Cell** world1, Cell** world2, int world_rows, int world_cols, int gen_proc_rabbits, int gen_proc_foxes, int gen_food_foxes);
 void prepare_next_world(Cell** current_world, Cell** next_world, int world_rows, int world_cols);
