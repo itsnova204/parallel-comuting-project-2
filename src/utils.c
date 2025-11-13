@@ -40,9 +40,11 @@ void free_world(Cell** world, int rows) {
 }
 
 void print_world(Cell** world, int world_rows, int world_cols, int generation) {
-    printf("Gen %-2d\n", generation);
-    printf("-------\n");
+    printf("Generation %d\n", generation);
+    printf("-------   ------- -------\n");
+    
     for (int r = 0; r < world_rows; r++) {
+        //world map
         printf("|");
         for (int c = 0; c < world_cols; c++) {
             switch (world[r][c].type) {
@@ -60,7 +62,48 @@ void print_world(Cell** world, int world_rows, int world_cols, int generation) {
                     break;
             }
         }
+        printf("| ");
+        
+        //age info
+        printf("|");
+        for (int c = 0; c < world_cols; c++) {
+            switch (world[r][c].type) {
+                case EMPTY:
+                    printf(" ");
+                    break;
+                case ROCK:
+                    printf("*");
+                    break;
+                case RABBIT:
+                    printf("%d", world[r][c].animal.proc_age);
+                    break;
+                case FOX:
+                    printf("%d", world[r][c].animal.proc_age);
+                    break;
+            }
+        }
+        printf("| ");
+        
+        //food info
+        printf("|");
+        for (int c = 0; c < world_cols; c++) {
+            switch (world[r][c].type) {
+                case EMPTY:
+                    printf(" ");
+                    break;
+                case ROCK:
+                    printf("*");
+                    break;
+                case RABBIT:
+                    printf("R");
+                    break;
+                case FOX:
+                    printf("%d", world[r][c].animal.food_age);
+                    break;
+            }
+        }
         printf("|\n");
     }
-    printf("-------\n\n");
+    
+    printf("-------   ------- -------\n\n");
 }
